@@ -1,0 +1,31 @@
+name = "x402-finance-agent"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+[vars]
+ENVIRONMENT = "production"
+# Avalanche C-Chain
+CHAIN_ID = "43114"
+CHAIN_NAME = "avalanche"
+# 0xGasless x402 Facilitator
+X402_FACILITATOR_URL = "https://x402.0xgasless.com"
+# USDC on Avalanche C-Chain
+USDC_CONTRACT = "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E"
+# HeySalad payment receiver wallet (replace with your wallet address)
+HEYSALAD_WALLET = "0xYOUR_WALLET_ADDRESS_HERE"
+
+# D1 Database (create with: wrangler d1 create x402-finance-agent-db)
+[[d1_databases]]
+binding = "DB"
+database_name = "x402-finance-agent-db"
+database_id = "YOUR_D1_DATABASE_ID_HERE"
+
+# KV for sessions/rate limiting/caching (create with: wrangler kv:namespace create CACHE)
+[[kv_namespaces]]
+binding = "CACHE"
+id = "YOUR_KV_NAMESPACE_ID_HERE"
+
+# Secrets (set via wrangler secret put):
+# OPENAI_API_KEY        - Your OpenAI key (GPT-4o)
+# PRIVATE_KEY           - Agent wallet private key for signing x402 payments
+# ADMIN_API_KEY         - For admin endpoints

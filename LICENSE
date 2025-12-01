@@ -1,0 +1,73 @@
+HeySalad x402 Finance Agent - Non-Commercial Open Source License
+
+Copyright (c) 2025 HEYSALAD PAYMENTS LTD
+Registered office: 3rd Floor, 86-90 Paul Street, London, England, EC2A 4NE
+Author: Peter Machona
+
+HeySalad® (UK Trademark Registration No. UK00004063403) is a registered 
+trademark of SALADHR TECHNOLOGY LTD.
+
+================================================================================
+                              LICENSE TERMS
+================================================================================
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software for NON-COMMERCIAL purposes only, including without limitation
+the rights to use, copy, modify, merge, publish, and distribute copies of the
+Software, subject to the following conditions:
+
+1. NON-COMMERCIAL USE ONLY
+   The Software may not be used for commercial purposes. Commercial purposes
+   include, but are not limited to:
+   - Selling the Software or derivative works
+   - Using the Software to provide paid services
+   - Incorporating the Software into commercial products
+   - Using the Software in a business environment for profit-generating activities
+
+2. ATTRIBUTION REQUIRED
+   The above copyright notice, this permission notice, and the following
+   attribution shall be included in all copies or substantial portions of
+   the Software:
+
+   "Based on HeySalad x402 Finance Agent by HEYSALAD PAYMENTS LTD
+    https://github.com/Hey-Salad/x402-finance-agent"
+
+3. TRADEMARK NOTICE
+   The HeySalad® name, logo, and associated trademarks may NOT be used in
+   derivative works without explicit written permission from SALADHR TECHNOLOGY LTD.
+
+4. SHARE-ALIKE
+   If you modify and distribute the Software, you must distribute your
+   modifications under the same license terms.
+
+5. COMMERCIAL LICENSING
+   For commercial use, please contact HEYSALAD PAYMENTS LTD to obtain a
+   commercial license:
+   - Email: peter@heysalad.com
+   - Website: https://heysalad.com
+
+================================================================================
+                              DISCLAIMER
+================================================================================
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+This software interacts with blockchain networks and cryptocurrency. Users are
+solely responsible for:
+- Securing their private keys and wallet credentials
+- Understanding the risks of cryptocurrency transactions
+- Complying with applicable laws and regulations in their jurisdiction
+- Any financial losses resulting from use of this software
+
+================================================================================
+                           SPDX LICENSE IDENTIFIER
+================================================================================
+
+SPDX-License-Identifier: LicenseRef-HeySalad-NC-1.0

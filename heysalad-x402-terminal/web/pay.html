@@ -1,0 +1,249 @@
+<!--
+  HeySalad x402 Payment Terminal - Payment Page
+  
+  Copyright (c) 2025 HEYSALAD PAYMENTS LTD
+  Author: Peter Machona
+  
+  This software is licensed under the HeySalad Non-Commercial Open Source License.
+  See LICENSE file for details. Commercial use requires a separate license.
+  
+  HeySalad® is a registered trademark of SALADHR TECHNOLOGY LTD (UK00004063403)
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HeySalad Payment</title>
+  <link rel="icon" type="image/png" href="https://pay.heysalad.cash/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .logo { margin-bottom: 16px; }
+    .logo img { height: 48px; width: auto; }
+    h1 { color: #000; font-size: 24px; margin-bottom: 5px; }
+    .subtitle { color: #666; margin-bottom: 30px; }
+    .amount {
+      font-size: 48px;
+      font-weight: bold;
+      color: #ed4c4c;
+      margin: 20px 0;
+    }
+    .amount small { font-size: 24px; color: #999; }
+    .network {
+      background: #f5f5f5;
+      padding: 10px 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      font-size: 14px;
+      color: #666;
+    }
+    .network img { height: 20px; vertical-align: middle; margin-right: 8px; }
+    .pay-btn {
+      background: #ed4c4c;
+      color: white;
+      border: none;
+      padding: 18px 40px;
+      font-size: 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 20px;
+      font-weight: 600;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .pay-btn:hover {
+      background: #d93c3c;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(237, 76, 76, 0.3);
+    }
+    .pay-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .status {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      display: none;
+    }
+    .status.pending { background: #fff3cd; color: #856404; display: block; }
+    .status.success { background: #d1fae5; color: #059669; display: block; }
+    .status.error { background: #fef2f2; color: #dc2626; display: block; }
+    .wallets {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+    .wallets h3 { font-size: 14px; color: #999; margin-bottom: 15px; }
+    .wallet-links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .wallet-link {
+      padding: 10px 20px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #333;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    .wallet-link:hover { border-color: #ed4c4c; color: #ed4c4c; }
+    .footer { margin-top: 30px; font-size: 12px; color: #999; }
+    .footer a { color: #ed4c4c; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo"><img src="https://pay.heysalad.cash/HeySalad%20Logo%20Black.png" alt="HeySalad" /></div>
+    <h1>HeySalad Payment</h1>
+    <p class="subtitle">x402 Payment Terminal</p>
+    
+    <div class="amount">
+      $<span id="amount">0.00</span>
+      <small>USDC</small>
+    </div>
+    
+    <div class="network">
+      <img src="https://cryptologos.cc/logos/avalanche-avax-logo.png" alt="Avalanche">
+      Avalanche C-Chain
+    </div>
+    
+    <div id="status" class="status"></div>
+    
+    <button id="payBtn" class="pay-btn" onclick="connectWallet()">
+      Connect Wallet
+    </button>
+    
+    <div class="wallets">
+      <h3>Or pay with</h3>
+      <div class="wallet-links">
+        <a href="#" class="wallet-link" onclick="openCore()">Core Wallet</a>
+        <a href="#" class="wallet-link" onclick="openMetaMask()">MetaMask</a>
+      </div>
+    </div>
+    
+    <div class="footer">
+      Powered by <a href="https://x402.org" target="_blank">x402 Protocol</a>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const paymentId = urlParams.get('id') || window.location.pathname.split('/').pop();
+    const API_BASE = ''; // Set your API URL here, e.g., 'https://your-worker.workers.dev'
+    let paymentData = null;
+    
+    async function fetchPayment() {
+      try {
+        const response = await fetch(`${API_BASE}/api/terminal/payment/${paymentId}`);
+        const data = await response.json();
+        if (data.success) {
+          paymentData = data.data;
+          document.getElementById('amount').textContent = (parseInt(paymentData.amount) / 1000000).toFixed(2);
+          if (paymentData.status === 'completed') {
+            showStatus('success', 'Payment Complete! ✓');
+            document.getElementById('payBtn').disabled = true;
+            document.getElementById('payBtn').textContent = 'Paid';
+          }
+        } else {
+          showStatus('error', 'Payment not found or expired');
+        }
+      } catch (error) {
+        showStatus('error', 'Failed to load payment');
+      }
+    }
+    
+    function showStatus(type, message) {
+      const status = document.getElementById('status');
+      status.className = `status ${type}`;
+      status.textContent = message;
+    }
+    
+    async function connectWallet() {
+      if (!window.ethereum) {
+        showStatus('error', 'No wallet detected. Install MetaMask or Core Wallet.');
+        return;
+      }
+      try {
+        showStatus('pending', 'Connecting wallet...');
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        try {
+          await window.ethereum.request({
+            method: 'wallet_switchEthereumChain',
+            params: [{ chainId: '0xa86a' }],
+          });
+        } catch (switchError) {
+          if (switchError.code === 4902) {
+            await window.ethereum.request({
+              method: 'wallet_addEthereumChain',
+              params: [{
+                chainId: '0xa86a',
+                chainName: 'Avalanche C-Chain',
+                nativeCurrency: { name: 'AVAX', symbol: 'AVAX', decimals: 18 },
+                rpcUrls: ['https://api.avax.network/ext/bc/C/rpc'],
+                blockExplorerUrls: ['https://snowtrace.io/']
+              }]
+            });
+          }
+        }
+        showStatus('pending', 'Sending payment...');
+        const usdcContract = '0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E'; // USDC on Avalanche (public)
+        const recipient = 'YOUR_WALLET_ADDRESS_HERE'; // Replace with your wallet
+        const amount = paymentData.amount;
+        const transferData = '0xa9059cbb' + 
+          recipient.slice(2).padStart(64, '0') +
+          BigInt(amount).toString(16).padStart(64, '0');
+        const txHash = await window.ethereum.request({
+          method: 'eth_sendTransaction',
+          params: [{ from: accounts[0], to: usdcContract, data: transferData }]
+        });
+        showStatus('success', `Payment sent! TX: ${txHash.slice(0, 10)}...`);
+        document.getElementById('payBtn').disabled = true;
+        document.getElementById('payBtn').textContent = 'Paid ✓';
+        pollPaymentStatus();
+      } catch (error) {
+        showStatus('error', error.message || 'Payment failed');
+      }
+    }
+    
+    async function pollPaymentStatus() {
+      const checkStatus = async () => {
+        const response = await fetch(`${API_BASE}/api/terminal/payment/${paymentId}`);
+        const data = await response.json();
+        if (data.data?.status === 'completed') {
+          showStatus('success', 'Payment confirmed on-chain! ✓');
+          return true;
+        }
+        return false;
+      };
+      for (let i = 0; i < 40; i++) {
+        if (await checkStatus()) break;
+        await new Promise(r => setTimeout(r, 3000));
+      }
+    }
+    
+    function openCore() { window.open('https://core.app', '_blank'); }
+    function openMetaMask() { window.open('https://metamask.io', '_blank'); }
+    fetchPayment();
+  </script>
+</body>
+</html>
