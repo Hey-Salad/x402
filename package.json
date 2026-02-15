@@ -1,0 +1,27 @@
+{
+  "name": "x402-finance-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create x402-finance-agent-db",
+    "db:migrate": "wrangler d1 execute x402-finance-agent-db --remote --file=./migrations/001_schema.sql",
+    "db:migrate:local": "wrangler d1 execute x402-finance-agent-db --local --file=./migrations/001_schema.sql",
+    "db:seed": "wrangler d1 execute x402-finance-agent-db --remote --file=./migrations/002_seed_prices.sql",
+    "db:seed:local": "wrangler d1 execute x402-finance-agent-db --local --file=./migrations/002_seed_prices.sql",
+    "kv:create": "wrangler kv:namespace create CACHE",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241127.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.9",
+    "wrangler": "^3.99.0"
+  }
+}
