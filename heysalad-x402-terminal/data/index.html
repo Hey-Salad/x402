@@ -1,0 +1,284 @@
+<!--
+  HeySalad x402 Payment Terminal - Web Dashboard
+  
+  Copyright (c) 2025 HEYSALAD PAYMENTS LTD
+  Author: Peter Machona
+  
+  This software is licensed under the HeySalad Non-Commercial Open Source License.
+  See LICENSE file for details. Commercial use requires a separate license.
+  
+  HeySalad® is a registered trademark of SALADHR TECHNOLOGY LTD (UK00004063403)
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HeySalad Payment Terminal</title>
+    <link rel="icon" type="image/png" href="https://pay.heysalad.cash/favicon.png">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 0; background: linear-gradient(135deg, #ffd0cd 0%, #faa09a 100%); min-height: 100vh; }
+        header { background: linear-gradient(135deg, #ed4c4c 0%, #d43c3c 100%); color: white; padding: 1.5rem; text-align: center; }
+        header h1 { margin: 0; font-size: 1.8rem; }
+        header p { margin: 0.5rem 0 0 0; opacity: 0.9; }
+        main { padding: 1.5rem; max-width: 500px; margin: 0 auto; }
+        .card { background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+        h2 { margin: 0 0 1rem 0; color: #ed4c4c; font-size: 1.3rem; }
+        .amount-display { text-align: center; padding: 1.5rem; background: #f8f8f8; border-radius: 16px; margin-bottom: 1rem; }
+        .amount-display .value { font-size: 3rem; font-weight: 700; color: #ed4c4c; }
+        .amount-display .label { color: #666; font-size: 0.9rem; margin-top: 0.5rem; }
+        .amount-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+        .amount-btn { padding: 0.75rem; border: 2px solid #faa09a; border-radius: 12px; background: white; color: #ed4c4c; font-size: 1rem; font-weight: 600; cursor: pointer; }
+        .amount-btn:hover { background: #ffd0cd; }
+        .amount-btn.active { background: #ed4c4c; color: white; border-color: #ed4c4c; }
+        .custom-amount { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .custom-amount input { flex: 1; padding: 0.75rem 1rem; border: 2px solid #faa09a; border-radius: 12px; font-size: 1.2rem; text-align: center; }
+        button.primary { width: 100%; padding: 1rem; border: none; border-radius: 12px; background: #ed4c4c; color: white; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
+        button.primary:hover { background: #d43c3c; }
+        button.secondary { width: 100%; padding: 0.75rem; border: 2px solid #faa09a; border-radius: 12px; background: white; color: #ed4c4c; font-size: 1rem; cursor: pointer; margin-top: 1rem; }
+        .qr-container { text-align: center; padding: 1rem; }
+        #qrcode { margin: 1rem auto; }
+        .status-grid { display: grid; gap: 0.75rem; }
+        .status-item { display: flex; justify-content: space-between; padding: 0.75rem; background: #f8f8f8; border-radius: 10px; }
+        .status-item .label { color: #666; }
+        .status-item .value { font-weight: 600; color: #333; }
+        .status-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .status-badge.success { background: #d4edda; color: #155724; }
+        .status-badge.pending { background: #fff3cd; color: #856404; }
+        .status-badge.error { background: #f8d7da; color: #721c24; }
+        .status-badge.idle { background: #e2e3e5; color: #383d41; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🥗 HeySalad Terminal</h1>
+        <p>x402 USDC Payments on Avalanche</p>
+    </header>
+    <main>
+        <div class="card" id="createCard">
+            <h2>💳 Create Payment</h2>
+            <div class="amount-display">
+                <div class="value">$<span id="displayAmount">5.00</span></div>
+                <div class="label">USDC on Avalanche</div>
+            </div>
+            <div class="amount-buttons">
+                <button class="amount-btn" data-amount="1">$1</button>
+                <button class="amount-btn active" data-amount="5">$5</button>
+                <button class="amount-btn" data-amount="10">$10</button>
+                <button class="amount-btn" data-amount="25">$25</button>
+            </div>
+            <div class="custom-amount">
+                <span style="font-size:1.5rem;padding:0.5rem">$</span>
+                <input type="number" id="customAmount" placeholder="Custom" min="0.01" max="10000" step="0.01" />
+            </div>
+            <button class="primary" id="createBtn" onclick="createPayment()">Create Payment</button>
+        </div>
+
+        <div class="card" id="paymentCard" style="display:none;">
+            <h2>📱 Scan to Pay</h2>
+            <div class="qr-container">
+                <div id="qrcode"></div>
+                <div class="amount-display" style="margin-top:1rem;padding:1rem;">
+                    <div class="value" style="font-size:2rem;">$<span id="paymentAmount">5.00</span></div>
+                    <div class="label">USDC</div>
+                </div>
+            </div>
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="label">Status</span>
+                    <span id="paymentStatus" class="status-badge pending">Waiting...</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">Payment ID</span>
+                    <span class="value" id="paymentId">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">Time Remaining</span>
+                    <span class="value" id="timeRemaining">5:00</span>
+                </div>
+            </div>
+            <button class="secondary" onclick="cancelPayment()">Cancel Payment</button>
+        </div>
+
+        <div class="card">
+            <h2>📊 Terminal Status</h2>
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="label">State</span>
+                    <span id="terminalState" class="status-badge idle">Idle</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">WiFi</span>
+                    <span class="value" id="wifiStatus">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">IP Address</span>
+                    <span class="value" id="ipAddress">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">Uptime</span>
+                    <span class="value" id="uptime">-</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script>
+        let ws = null, pollInterval = null, countdownInterval = null;
+        let currentPaymentId = null, paymentStartTime = null, selectedAmount = 5.00;
+
+        document.querySelectorAll('.amount-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedAmount = parseFloat(btn.dataset.amount);
+                document.getElementById('displayAmount').textContent = selectedAmount.toFixed(2);
+                document.getElementById('customAmount').value = '';
+            });
+        });
+
+        document.getElementById('customAmount').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val) && val > 0) {
+                selectedAmount = val;
+                document.getElementById('displayAmount').textContent = val.toFixed(2);
+                document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+            }
+        });
+
+        function connectWS() {
+            const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${protocol}//${location.host}/ws`);
+            ws.onopen = () => console.log('WebSocket connected');
+            ws.onclose = () => setTimeout(connectWS, 3000);
+            ws.onmessage = (e) => { try { updateStatus(JSON.parse(e.data)); } catch(err) {} };
+        }
+
+        function updateStatus(data) {
+            document.getElementById('wifiStatus').textContent = data.network?.ssid || 'AP Mode';
+            document.getElementById('ipAddress').textContent = data.network?.ip || '-';
+            document.getElementById('uptime').textContent = formatUptime(data.uptime || 0);
+            const stateEl = document.getElementById('terminalState');
+            const state = data.payment_state || 'idle';
+            stateEl.textContent = state.charAt(0).toUpperCase() + state.slice(1);
+            stateEl.className = 'status-badge ' + getStateClass(state);
+        }
+
+        function getStateClass(state) {
+            switch(state) {
+                case 'success': return 'success';
+                case 'failed': case 'timeout': return 'error';
+                case 'showing_qr': case 'polling': case 'creating': return 'pending';
+                default: return 'idle';
+            }
+        }
+
+        function formatUptime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            return `${h}h ${m}m ${s}s`;
+        }
+
+        async function createPayment() {
+            const btn = document.getElementById('createBtn');
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+            try {
+                const r = await fetch('/api/payment/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: selectedAmount, description: 'HeySalad Terminal Payment' })
+                });
+                const data = await r.json();
+                if (data.success) {
+                    currentPaymentId = data.data.payment_id;
+                    paymentStartTime = Date.now();
+                    showPaymentCard(data.data);
+                    startPolling();
+                    startCountdown();
+                } else {
+                    alert('Failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Create Payment';
+            }
+        }
+
+        function showPaymentCard(payment) {
+            document.getElementById('createCard').style.display = 'none';
+            document.getElementById('paymentCard').style.display = 'block';
+            document.getElementById('paymentAmount').textContent = payment.amount.toFixed(2);
+            document.getElementById('paymentId').textContent = payment.payment_id.substring(0, 12) + '...';
+            const qr = qrcode(0, 'L');
+            qr.addData(payment.qr_data || `${location.origin}/pay/${payment.payment_id}`);
+            qr.make();
+            document.getElementById('qrcode').innerHTML = qr.createSvgTag(5, 0);
+        }
+
+        function startPolling() {
+            if (pollInterval) clearInterval(pollInterval);
+            pollInterval = setInterval(checkPaymentStatus, 2000);
+        }
+
+        function startCountdown() {
+            if (countdownInterval) clearInterval(countdownInterval);
+            countdownInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - paymentStartTime) / 1000);
+                const remaining = Math.max(0, 300 - elapsed);
+                const mins = Math.floor(remaining / 60);
+                const secs = remaining % 60;
+                document.getElementById('timeRemaining').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+                if (remaining <= 0) clearInterval(countdownInterval);
+            }, 1000);
+        }
+
+        async function checkPaymentStatus() {
+            if (!currentPaymentId) return;
+            try {
+                const r = await fetch(`/api/payment/${currentPaymentId}`);
+                const data = await r.json();
+                const statusEl = document.getElementById('paymentStatus');
+                if (data.data?.status === 'completed') {
+                    statusEl.textContent = '✅ PAID!';
+                    statusEl.className = 'status-badge success';
+                    clearInterval(pollInterval);
+                    clearInterval(countdownInterval);
+                    setTimeout(cancelPayment, 5000);
+                } else if (data.data?.status === 'expired' || data.data?.status === 'failed') {
+                    statusEl.textContent = data.data.status === 'expired' ? '⏰ Expired' : '❌ Failed';
+                    statusEl.className = 'status-badge error';
+                    clearInterval(pollInterval);
+                    clearInterval(countdownInterval);
+                } else {
+                    statusEl.textContent = '⏳ Waiting...';
+                    statusEl.className = 'status-badge pending';
+                }
+            } catch (e) {}
+        }
+
+        function cancelPayment() {
+            if (pollInterval) clearInterval(pollInterval);
+            if (countdownInterval) clearInterval(countdownInterval);
+            currentPaymentId = null;
+            document.getElementById('paymentCard').style.display = 'none';
+            document.getElementById('createCard').style.display = 'block';
+            document.getElementById('qrcode').innerHTML = '';
+        }
+
+        connectWS();
+        setInterval(async () => {
+            try {
+                const r = await fetch('/api/status');
+                const data = await r.json();
+                updateStatus(data);
+            } catch (e) {}
+        }, 5000);
+    </script>
+</body>
+</html>
